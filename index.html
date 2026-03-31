@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visuals & Museum</title>
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <!-- JSZip for zipping files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            overflow-y: hidden; /* Hide scroll since everything is full viewport */
+        }
+
+        /* ------------------------
+           INTRO SCREEN (LANDING)
+           ------------------------ */
+        .intro-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #fcfbf9;
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s cubic-bezier(0.7, 0, 0.2, 1), transform 1s cubic-bezier(0.7, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .intro-screen.hide {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        /* Top Nav on Intro */
+        .intro-nav {
+            position: absolute;
+            top: 30px;
+            background: linear-gradient(90deg, rgba(240,240,240,0.8) 0%, rgba(255,255,255,0.8) 100%);
+            backdrop-filter: blur(15px);
+            border-radius: 50px;
+            padding: 8px 10px 8px 30px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            z-index: 2010;
+        }
+
+        .intro-nav .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            color: #000;
+        }
+
+        .intro-nav .links {
+            display: flex;
+            gap: 30px;
+            font-size: 0.95rem;
+            color: #222;
+            font-weight: 500;
+        }
+
+        .intro-nav .reserve-btn {
+            background: linear-gradient(135deg, #e379ff 0%, #ff6f59 100%);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .intro-nav .reserve-btn:hover { opacity: 0.9; }
+
+        /* Center Content */
+        .intro-center {
+            text-align: center;
+            z-index: 2010;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .intro-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 600;
+            color: #111;
+            letter-spacing: -2px;
+            margin-bottom: 25px;
+            text-shadow: 0 10px 30px rgba(255,255,255,0.8);
+        }
+
+        .intro-start-btn {
+            background: linear-gradient(135deg, #d96aff 0%, #ff5c42 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 40px;
+            font-size: 1.15rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 92, 66, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .intro-start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(255, 92, 66, 0.4);
+        }
+
+        /* Floating Images Background */
+        .floating-img {
+            position: absolute;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            animation: float-anim 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes float-anim {
+            0% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) translateY(0px); }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) translateY(-20px); }
+        }
+
+        .img-1 { --tx: -50%; --ty: -50%; --r: -20deg; width: 12vw; height: 16vw; top: 22%; left: 32%; animation-delay: 0s; }
+        .img-2 { --tx: -50%; --ty: -50%; --r: 0deg; width: 8.5vw; height: 14vw; top: 18%; left: 50%; animation-delay: 0.5s; }
+        .img-3 { --tx: -50%; --ty: -50%; --r: 20deg; width: 12vw; height: 16vw; top: 22%; left: 68%; animation-delay: 1s; }
+        
+        .img-4 { --tx: -50%; --ty: -50%; --r: 20deg; width: 12vw; height: 16vw; top: 82%; left: 32%; animation-delay: 1.5s; }
+        .img-5 { --tx: -50%; --ty: -50%; --r: 0deg; width: 8.5vw; height: 14vw; top: 84%; left: 50%; animation-delay: 0.2s; }
+        .img-6 { --tx: -50%; --ty: -50%; --r: -20deg; width: 12vw; height: 16vw; top: 82%; left: 68%; animation-delay: 0.8s; }
+
+        .img-7 { --tx: -50%; --ty: -50%; --r: 5deg; width: 14vw; height: 18vw; top: 50%; left: 7%; animation-delay: 1.2s; }
+        .img-8 { --tx: -50%; --ty: -50%; --r: -5deg; width: 14vw; height: 18vw; top: 50%; left: 93%; animation-delay: 0.7s; }
+
+        .img-9 { --tx: -40%; --ty: -40%; --r: 45deg; width: 22vw; height: 22vw; top: 0; left: 0; animation-delay: 2s; }
+        .img-10 { --tx: -60%; --ty: -40%; --r: -45deg; width: 22vw; height: 22vw; top: 0; left: 100%; animation-delay: 0.4s; }
+        .img-11 { --tx: -40%; --ty: -60%; --r: -45deg; width: 22vw; height: 22vw; top: 100%; left: 0; animation-delay: 1.6s; }
+        .img-12 { --tx: -60%; --ty: -60%; --r: 45deg; width: 22vw; height: 22vw; top: 100%; left: 100%; animation-delay: 0.9s; }
+
+
+        /* ------------------------
+           PRESENT INTERFACE (GALLERY)
+           ------------------------ */
+        /* Top Bar */
+        .top-bar {
+            width: 100%;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .download-btn, .back-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1.5px solid #000000;
+            color: #000000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover, .back-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .download-btn svg, .back-btn svg {
+            stroke: currentColor;
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Swiper Container */
+        .swiper-container {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px 0;
+            overflow: hidden;
+        }
+
+        .swiper-wrapper {
+            align-items: center;
+        }
+
+        .swiper-slide {
+            background-position: center;
+            background-size: cover;
+            width: 400px;
+            height: 550px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+
+        /* --- Responsive Breakpoints --- */
+        @media (max-width: 1024px) {
+            .swiper-slide {
+                width: 320px;
+                height: 460px;
+            }
+            .intro-title {
+                font-size: 4rem;
+            }
+            .intro-nav {
+                gap: 20px;
+                padding: 8px 10px 8px 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .swiper-slide {
+                width: 280px;
+                height: 400px;
+            }
+            .intro-title { 
+                font-size: 3.2rem; 
+            }
+            .intro-nav { 
+                display: none; 
+            }
+            .download-btn, .back-btn, .nav-btn, .lightbox-close {
+                width: 40px;
+                height: 40px;
+            }
+            .download-btn svg, .back-btn svg, .nav-btn svg, .lightbox-close svg {
+                width: 18px;
+                height: 18px;
+            }
+            .top-bar {
+                padding: 1.5rem 5%;
+            }
+            .nav-container {
+                padding-bottom: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .swiper-slide {
+                width: 240px;
+                height: 340px;
+            }
+            .intro-title { 
+                font-size: 2.5rem; 
+                margin-bottom: 15px;
+            }
+            .intro-start-btn { 
+                padding: 12px 30px; 
+                font-size: 1rem; 
+            }
+            .top-bar {
+                padding: 1rem 5%;
+            }
+            .nav-container {
+                padding-bottom: 25px;
+            }
+        }
+
+        /* Cinematic Image Treatment */
+        .swiper-slide {
+            overflow: hidden; /* Contains the image zoom smoothly */
+            border-radius: 20px;
+        }
+
+        .swiper-slide img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.2);
+            filter: brightness(0.4) saturate(0.3);
+            transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 1s ease;
+        }
+
+        .swiper-slide-active img {
+            transform: scale(1);
+            filter: brightness(1) saturate(1.1);
+        }
+
+        /* Navigation Arrows Below Carousel */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 60px;
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1.5px solid #000000;
+            color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Lightbox (Full Screen View) */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000; /* above intro screen just in case */
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 95%;
+            max-height: 95vh;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .lightbox-close svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1) INTRO / LANDING SCREEN -->
+    <div class="intro-screen" id="intro-screen">
+        <!-- Floating Background Images mapped to first 12 images -->
+        <div class="floating-img img-1" style="background-image: url('images/1.jpeg')"></div>
+        <div class="floating-img img-2" style="background-image: url('images/2.jpeg')"></div>
+        <div class="floating-img img-3" style="background-image: url('images/20.jpeg')"></div>
+        <div class="floating-img img-4" style="background-image: url('images/8.jpeg')"></div>
+        <div class="floating-img img-5" style="background-image: url('images/15.jpeg')"></div>
+        <div class="floating-img img-6" style="background-image: url('images/16.jpeg')"></div>
+        <div class="floating-img img-7" style="background-image: url('images/11.jpeg')"></div>
+        <div class="floating-img img-8" style="background-image: url('images/18.jpeg')"></div>
+        
+        <div class="floating-img img-9" style="background-image: url('images/12.jpeg')"></div>
+        <div class="floating-img img-10" style="background-image: url('images/13.jpeg')"></div>
+        <div class="floating-img img-11" style="background-image: url('images/14.jpeg')"></div>
+        <div class="floating-img img-12" style="background-image: url('images/25.jpeg')"></div>
+
+        <!-- Center Clickable Area -->
+        <div class="intro-center" onclick="startGallery()">
+            <h1 class="intro-title">Explore Memories</h1>
+            <button class="intro-start-btn">Start now</button>
+        </div>
+    </div>
+
+
+    <!-- 2) PRESENT INTERFACE (MAIN GALLERY) -->
+    
+    <div class="top-bar">
+        <!-- Back Navigation Button -->
+        <button class="back-btn" onclick="goBack()" title="Back to Opening">
+            <svg viewBox="0 0 24 24">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </button>
+
+        <!-- Download All Icon Button ONLY -->
+        <button class="download-btn" id="download-btn" onclick="downloadAll()" title="Download All">
+            <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Swiper container -->
+    <div class="swiper-container swiper">
+        <div class="swiper-wrapper" id="swiper-wrapper">
+            <!-- Images dynamically injected -->
+        </div>
+    </div>
+
+    <!-- Navigation Below Carousel -->
+    <div class="nav-container">
+        <button class="nav-btn prev-btn">
+            <svg viewBox="0 0 24 24">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </button>
+        <button class="nav-btn next-btn">
+            <svg viewBox="0 0 24 24">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Full Screen Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">
+            <svg viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <img id="lightbox-img" src="" alt="View Fullscreen">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script>
+        // Start Interaction
+        function startGallery() {
+            // Hide intro screen
+            document.getElementById('intro-screen').classList.add('hide');
+        }
+
+        // Back Interaction
+        function goBack() {
+            // Show intro screen
+            document.getElementById('intro-screen').classList.remove('hide');
+        }
+
+        // Initialize Carousel
+        const totalImages = 45;
+        const swiperWrapper = document.getElementById('swiper-wrapper');
+
+        for (let i = 1; i <= totalImages; i++) {
+            const slide = document.createElement('div');
+            slide.className = 'swiper-slide';
+            // Click to open fullscreen
+            slide.onclick = () => openLightbox(`images/${i}.jpeg`);
+            
+            const img = document.createElement('img');
+            img.src = `images/${i}.jpeg`;
+            img.loading = 'lazy';
+            
+            slide.appendChild(img);
+            swiperWrapper.appendChild(slide);
+        }
+
+        var swiper = new Swiper('.swiper-container', {
+            effect: 'coverflow',
+            grabCursor: true,
+            centeredSlides: true,
+            slidesPerView: 'auto',
+            speed: 1200, /* Slower transition to match the 1.2s flip animation */
+            autoplay: {
+                delay: 3500, /* Hold image for a moment before the next flip */
+                disableOnInteraction: false,
+            },
+            coverflowEffect: {
+                rotate: 0,
+                stretch: 100,
+                depth: 150,
+                modifier: 1,
+                slideShadows: true,
+            },
+            navigation: {
+                nextEl: '.next-btn',
+                prevEl: '.prev-btn',
+            },
+            loop: true,
+            keyboard: {
+                enabled: true
+            }
+        });
+
+        // Lightbox logic
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+
+        function openLightbox(src) {
+            lightboxImg.src = src;
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            lightboxImg.src = '';
+        }
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // Download logic
+        async function downloadAll() {
+            const btn = document.getElementById('download-btn');
+            
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.5';
+            
+            const zip = new JSZip();
+            const folder = zip.folder("Gallery");
+            
+            const promises = [];
+            for (let i = 1; i <= totalImages; i++) {
+                const url = `images/${i}.jpeg`;
+                const promise = fetch(url)
+                    .then(res => {
+                        if (!res.ok) throw new Error('Network error');
+                        return res.blob();
+                    })
+                    .then(blob => {
+                        folder.file(`${i}.jpeg`, blob);
+                    })
+                    .catch(e => console.error(`Error with ${url}`, e));
+                promises.push(promise);
+            }
+            
+            await Promise.all(promises);
+            
+            zip.generateAsync({type:"blob"}).then(function(content) {
+                saveAs(content, "Gallery.zip");
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+            }).catch(() => {
+                alert("Download failed. Make sure to run this via a local server to prevent CORS restriction.");
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+            });
+        }
+    </script>
+</body>
+</html>

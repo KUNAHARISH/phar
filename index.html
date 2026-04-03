@@ -39,13 +39,14 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            transition: opacity 1s cubic-bezier(0.7, 0, 0.2, 1), transform 1s cubic-bezier(0.7, 0, 0.2, 1);
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), filter 1.2s cubic-bezier(0.4, 0, 0.2, 1);
             overflow: hidden;
         }
-
+        
         .intro-screen.hide {
             opacity: 0;
-            transform: scale(1.05);
+            transform: scale(1.1);
+            filter: blur(20px);
             pointer-events: none;
         }
 
@@ -135,29 +136,30 @@
             background-size: cover;
             background-position: center;
             box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-            animation: float-anim 4s ease-in-out infinite alternate;
+            animation: float-anim 6s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite alternate;
+            will-change: transform;
         }
 
         @keyframes float-anim {
             0% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) translateY(0px); }
-            100% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) translateY(-20px); }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) translateY(-30px); }
         }
 
-        .img-1 { --tx: -50%; --ty: -50%; --r: -20deg; width: 12vw; height: 16vw; top: 22%; left: 32%; animation-delay: 0s; }
-        .img-2 { --tx: -50%; --ty: -50%; --r: 0deg; width: 8.5vw; height: 14vw; top: 18%; left: 50%; animation-delay: 0.5s; }
-        .img-3 { --tx: -50%; --ty: -50%; --r: 20deg; width: 12vw; height: 16vw; top: 22%; left: 68%; animation-delay: 1s; }
+        .img-1 { --tx: -50%; --ty: -50%; --r: -20deg; width: 12vw; height: 16vw; top: 22%; left: 32%; animation-duration: 7s; }
+        .img-2 { --tx: -50%; --ty: -50%; --r: 0deg; width: 8.5vw; height: 14vw; top: 18%; left: 50%; animation-duration: 5s; }
+        .img-3 { --tx: -50%; --ty: -50%; --r: 20deg; width: 12vw; height: 16vw; top: 22%; left: 68%; animation-duration: 8s; }
         
-        .img-4 { --tx: -50%; --ty: -50%; --r: 20deg; width: 12vw; height: 16vw; top: 82%; left: 32%; animation-delay: 1.5s; }
-        .img-5 { --tx: -50%; --ty: -50%; --r: 0deg; width: 8.5vw; height: 14vw; top: 84%; left: 50%; animation-delay: 0.2s; }
-        .img-6 { --tx: -50%; --ty: -50%; --r: -20deg; width: 12vw; height: 16vw; top: 82%; left: 68%; animation-delay: 0.8s; }
+        .img-4 { --tx: -50%; --ty: -50%; --r: 20deg; width: 12vw; height: 16vw; top: 82%; left: 32%; animation-duration: 6.5s; }
+        .img-5 { --tx: -50%; --ty: -50%; --r: 0deg; width: 8.5vw; height: 14vw; top: 84%; left: 50%; animation-duration: 9s; }
+        .img-6 { --tx: -50%; --ty: -50%; --r: -20deg; width: 12vw; height: 16vw; top: 82%; left: 68%; animation-duration: 5.5s; }
 
-        .img-7 { --tx: -50%; --ty: -50%; --r: 5deg; width: 14vw; height: 18vw; top: 50%; left: 7%; animation-delay: 1.2s; }
-        .img-8 { --tx: -50%; --ty: -50%; --r: -5deg; width: 14vw; height: 18vw; top: 50%; left: 93%; animation-delay: 0.7s; }
+        .img-7 { --tx: -50%; --ty: -50%; --r: 5deg; width: 14vw; height: 18vw; top: 50%; left: 7%; animation-duration: 7.5s; }
+        .img-8 { --tx: -50%; --ty: -50%; --r: -5deg; width: 14vw; height: 18vw; top: 50%; left: 93%; animation-duration: 6s; }
 
-        .img-9 { --tx: -40%; --ty: -40%; --r: 45deg; width: 22vw; height: 22vw; top: 0; left: 0; animation-delay: 2s; }
-        .img-10 { --tx: -60%; --ty: -40%; --r: -45deg; width: 22vw; height: 22vw; top: 0; left: 100%; animation-delay: 0.4s; }
-        .img-11 { --tx: -40%; --ty: -60%; --r: -45deg; width: 22vw; height: 22vw; top: 100%; left: 0; animation-delay: 1.6s; }
-        .img-12 { --tx: -60%; --ty: -60%; --r: 45deg; width: 22vw; height: 22vw; top: 100%; left: 100%; animation-delay: 0.9s; }
+        .img-9 { --tx: -40%; --ty: -40%; --r: 45deg; width: 22vw; height: 22vw; top: 0; left: 0; animation-duration: 10s; }
+        .img-10 { --tx: -60%; --ty: -40%; --r: -45deg; width: 22vw; height: 22vw; top: 0; left: 100%; animation-duration: 8.5s; }
+        .img-11 { --tx: -40%; --ty: -60%; --r: -45deg; width: 22vw; height: 22vw; top: 100%; left: 0; animation-duration: 9s; }
+        .img-12 { --tx: -60%; --ty: -60%; --r: 45deg; width: 22vw; height: 22vw; top: 100%; left: 100%; animation-duration: 7s; }
 
 
         /* ------------------------
@@ -189,6 +191,11 @@
         .download-btn:hover, .back-btn:hover {
             background: #000000;
             color: #ffffff;
+            transform: scale(1.1);
+        }
+
+        .download-btn:active, .back-btn:active {
+            transform: scale(0.9);
         }
 
         .download-btn svg, .back-btn svg {
@@ -413,7 +420,7 @@
         <div class="floating-img img-1" style="background-image: url('images/1.jpeg')"></div>
         <div class="floating-img img-2" style="background-image: url('images/2.jpeg')"></div>
         <div class="floating-img img-3" style="background-image: url('images/20.jpeg')"></div>
-        <div class="floating-img img-4" style="background-image: url('images/8.jpeg')"></div>
+        <div class="floating-img img-4" style="background-image: url('images/9.jpeg')"></div>
         <div class="floating-img img-5" style="background-image: url('images/15.jpeg')"></div>
         <div class="floating-img img-6" style="background-image: url('images/16.jpeg')"></div>
         <div class="floating-img img-7" style="background-image: url('images/11.jpeg')"></div>
@@ -502,37 +509,43 @@
         }
 
         // Initialize Carousel
-        const totalImages = 45;
+        const imageList = [
+            '1', '2', '3', '4', '5', '6', '9', '10', '11', '12', 
+            '13', '14', '15', '16', '17', '18', '19', '20', '21', 
+            '23', '25', '26', '27', '28', '29', '30', '31', '32', 
+            '33', '34', '35', '36', '37', '38', '39', '40', '41', 
+            '42', '43', '44', '45', '46', '47', '48', '49', '50', 
+            '51', '52', '53'
+        ];
         const swiperWrapper = document.getElementById('swiper-wrapper');
 
-        for (let i = 1; i <= totalImages; i++) {
+        imageList.forEach(name => {
             const slide = document.createElement('div');
             slide.className = 'swiper-slide';
-            // Click to open fullscreen
-            slide.onclick = () => openLightbox(`images/${i}.jpeg`);
+            slide.onclick = () => openLightbox(`images/${name}.jpeg`);
             
             const img = document.createElement('img');
-            img.src = `images/${i}.jpeg`;
+            img.src = `images/${name}.jpeg`;
             img.loading = 'lazy';
             
             slide.appendChild(img);
             swiperWrapper.appendChild(slide);
-        }
+        });
 
         var swiper = new Swiper('.swiper-container', {
             effect: 'coverflow',
             grabCursor: true,
             centeredSlides: true,
             slidesPerView: 'auto',
-            speed: 1200, /* Slower transition to match the 1.2s flip animation */
+            speed: 1500,
             autoplay: {
-                delay: 3500, /* Hold image for a moment before the next flip */
+                delay: 4000,
                 disableOnInteraction: false,
             },
             coverflowEffect: {
-                rotate: 0,
-                stretch: 100,
-                depth: 150,
+                rotate: 5,
+                stretch: 0,
+                depth: 250,
                 modifier: 1,
                 slideShadows: true,
             },
@@ -576,20 +589,18 @@
             const zip = new JSZip();
             const folder = zip.folder("Gallery");
             
-            const promises = [];
-            for (let i = 1; i <= totalImages; i++) {
-                const url = `images/${i}.jpeg`;
-                const promise = fetch(url)
+            const promises = imageList.map(name => {
+                const url = `images/${name}.jpeg`;
+                return fetch(url)
                     .then(res => {
                         if (!res.ok) throw new Error('Network error');
                         return res.blob();
                     })
                     .then(blob => {
-                        folder.file(`${i}.jpeg`, blob);
+                        folder.file(`${name}.jpeg`, blob);
                     })
                     .catch(e => console.error(`Error with ${url}`, e));
-                promises.push(promise);
-            }
+            });
             
             await Promise.all(promises);
             
